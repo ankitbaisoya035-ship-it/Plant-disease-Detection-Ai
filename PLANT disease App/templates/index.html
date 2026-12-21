@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Plant Disease Detection</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <div class="bg-orb bg-orb-1"></div>
+  <div class="bg-orb bg-orb-2"></div>
+
+  <main class="container">
+    <header class="hero">
+      <span class="badge">🌱 Tech Fest AI Showcase • 400+ Plants &amp; 100+ Conditions</span>
+      <h1>AI Plant Disease Detection</h1>
+      <p class="subtitle">Upload a plant leaf photo to inspect plant type, disease details, useful treatment options, and recovery duration.</p>
+    </header>
+
+    <form id="upload-form" class="card upload-card">
+      <label for="leaf-input" id="drop-zone" class="drop-zone">
+        <input id="leaf-input" name="leaf_image" type="file" accept="image/*" required />
+        <div class="drop-content">
+          <div class="upload-icon">🍃</div>
+          <p class="drop-title">Click to choose a leaf image or drag &amp; drop here</p>
+          <p class="drop-hint">Supports JPG, PNG, WEBP • Clear close-up works best</p>
+        </div>
+      </label>
+
+      <div id="preview-box" class="preview-box hidden">
+        <div class="preview-header">
+          <span id="file-name-label" class="file-name">Selected Leaf</span>
+          <button type="button" id="clear-btn" class="ghost-btn">Remove</button>
+        </div>
+        <img id="preview-img" alt="Selected leaf preview" />
+      </div>
+
+      <button type="submit" id="submit-btn" class="primary-btn">
+        <span id="btn-spinner" class="spinner hidden"></span>
+        <span id="btn-text">Analyze Leaf</span>
+      </button>
+    </form>
+
+    <div id="status-msg" class="status" role="status"></div>
+
+    <section id="result-card" class="card result-card hidden">
+      <div class="result-top">
+        <div>
+          <span class="result-label">Detected Condition</span>
+          <h2 id="disease-name"></h2>
+        </div>
+        <span id="health-pill" class="health-pill">Analyzed</span>
+      </div>
+
+      <div class="meta-strip">
+        <div class="meta-chip hover-lift clickable-card" data-section="symptoms" tabindex="0">
+          <span class="meta-k">🌿 Plant Type</span>
+          <strong id="plant-type-val">-</strong>
+        </div>
+        <div class="meta-chip hover-lift clickable-card" data-section="medicine" tabindex="0">
+          <span class="meta-k">🦠 Problem Type</span>
+          <strong id="problem-type-val">-</strong>
+        </div>
+        <div class="meta-chip hover-lift clickable-card" data-section="duration" tabindex="0">
+          <span class="meta-k">⏱️ Recovery Period</span>
+          <strong id="care-duration-short">-</strong>
+        </div>
+      </div>
+
+      <div class="confidence-block hover-lift">
+        <div class="confidence-meta">
+          <span>Model Confidence</span>
+          <strong><span id="confidence-val">0</span>%</strong>
+        </div>
+        <div class="progress-track">
+          <div id="confidence-bar" class="progress-fill" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <div class="tab-bar" role="tablist" aria-label="Disease detail sections">
+        <button type="button" class="tab-btn active" data-tab="all">All Details</button>
+        <button type="button" class="tab-btn" data-tab="medicine">💊 Dawai &amp; Care</button>
+        <button type="button" class="tab-btn" data-tab="duration">⏳ Recovery Timeline</button>
+        <button type="button" class="tab-btn" data-tab="prevention">🛡️ Prevention</button>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-box hover-lift clickable-card" data-section="symptoms" tabindex="0">
+          <h3>🔍 Symptoms <span class="click-hint">Click to highlight</span></h3>
+          <p id="symptoms-val"></p>
+        </div>
+
+        <div class="info-box hover-lift clickable-card" data-section="medicine" tabindex="0">
+          <h3>💊 Useful Dawai / Treatment <span class="click-hint">Click to highlight</span></h3>
+          <p id="medicine-val"></p>
+        </div>
+
+        <div class="info-box hover-lift clickable-card" data-section="duration" tabindex="0">
+          <h3>⏳ Detailed Recovery Period <span class="click-hint">Click to highlight</span></h3>
+          <p id="care-duration-val"></p>
+          <p class="sub-note" id="care-val"></p>
+        </div>
+
+        <div class="info-box hover-lift clickable-card" data-section="prevention" tabindex="0">
+          <h3>🛡️ Prevention &amp; Next Steps <span class="click-hint">Click to highlight</span></h3>
+          <p id="prevention-val"></p>
+        </div>
+      </div>
+
+      <div class="ask-ai-box">
+        <div class="ask-ai-header">
+          <div class="ai-brand">
+            <span class="ai-logo-badge" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none">
+                <path d="M12 2.5L14.6 9.4L21.5 12L14.6 14.6L12 21.5L9.4 14.6L2.5 12L9.4 9.4L12 2.5Z" fill="currentColor"/>
+                <circle cx="19" cy="5" r="1.6" fill="currentColor"/>
+              </svg>
+            </span>
+            <h3>Ask AI</h3>
+          </div>
+          <span class="ask-ai-sub">Ask custom doubts about recovery, dawai, or care</span>
+        </div>
+
+        <div class="quick-prompts">
+          <button type="button" class="chip-btn" data-q="Is problem ki recovery mein kitna time lagega?">Recovery time?</button>
+          <button type="button" class="chip-btn" data-q="Iske liye kaunsi dawai ya neem care best rahegi?">Best treatment?</button>
+          <button type="button" class="chip-btn" data-q="Paani aur dhoop ka kya dhyan rakhna chahiye?">Watering &amp; care?</button>
+        </div>
+
+        <form id="ask-ai-form" class="ask-ai-form">
+          <input
+            id="ask-ai-input"
+            type="text"
+            placeholder="Apni query likhein (e.g., Kitne din mein naye patte aayenge?)..."
+            autocomplete="off"
+          />
+          <button type="submit" id="ask-ai-btn" class="ask-btn">Ask AI</button>
+        </form>
+
+        <div id="ask-ai-reply" class="ask-ai-reply hidden"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
